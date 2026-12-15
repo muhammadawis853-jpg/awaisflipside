@@ -19,7 +19,7 @@ export interface IOrder extends Document {
   updatedAt: Date;
 }
 
-const OrderItemSchema = new Schema({
+const OrderItemSchema = new Schema<IOrderItem>({
   productId: { type: String, required: true },
   name: { type: String, required: true },
   price: { type: Number, required: true },
@@ -27,7 +27,7 @@ const OrderItemSchema = new Schema({
   image: { type: String, required: true },
 });
 
-const OrderSchema = new Schema(
+const OrderSchema = new Schema<IOrder>(
   {
     customerName: { type: String, required: true },
     phone: { type: String, required: true },

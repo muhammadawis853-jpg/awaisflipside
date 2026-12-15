@@ -7,7 +7,7 @@ export interface ICategory extends Document {
   updatedAt: Date;
 }
 
-const CategorySchema = new Schema(
+const CategorySchema = new Schema<ICategory>(
   {
     name: { type: String, required: true, unique: true },
     description: { type: String, default: "" },
@@ -15,4 +15,4 @@ const CategorySchema = new Schema(
   { timestamps: true }
 );
 
-export default mongoose.models.Category || mongoose.model("Category", CategorySchema);
+export default mongoose.models.Category || mongoose.model<ICategory>("Category", CategorySchema);

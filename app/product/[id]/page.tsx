@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useCartActions } from "@/components/CartContext";
@@ -40,6 +40,11 @@ export default function ProductDetailPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    fetchProduct();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id]);
 
   const handleAddToCart = () => {
     if (!product || product.stock === 0) return;

@@ -11,7 +11,7 @@ export interface IProduct extends Document {
   updatedAt: Date;
 }
 
-const ProductSchema = new Schema(
+const ProductSchema = new Schema<IProduct>(
   {
     name: { type: String, required: true },
     price: { type: Number, required: true },
@@ -23,4 +23,4 @@ const ProductSchema = new Schema(
   { timestamps: true }
 );
 
-export default mongoose.models.Product || mongoose.model("Product", ProductSchema);
+export default mongoose.models.Product || mongoose.model<IProduct>("Product", ProductSchema);

@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import ProductGrid from "@/components/ProductGrid";
+import connectDB from "@/lib/mongodb";
+import Product from "@/lib/models/Product";
 
 const categories = [
   { name: "T-Shirts", slug: "T-Shirts", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop" },
@@ -11,12 +13,23 @@ const categories = [
   { name: "Accessories", slug: "Accessories", image: "https://images.unsplash.com/photo-1609081219090-a6d81d3085bf?w=400&h=400&fit=crop" },
 ];
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
-  const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"}/api/products?limit=8`, {
-    cache: "no-store",
-  });
-  const data = await res.json();
-  const products = data.products || [];
+  let products: any[] = [];
+  let pagination = { total: 0, page: 1, limit: 8, totalPages: 0 };
+  try {
+    await connectDB();
+    const [docs, total] = await Promise.all([
+      Product.find({}).sort({ createdAt: -1 }).limit(8).lean(),
+      Product.countDocuments({}),
+    ]);
+    // Serialize to plain objects (ObjectId/Date -> string) before passing to the Client Component.
+    products = JSON.parse(JSON.stringify(docs));
+    pagination = { total, page: 1, limit: 8, totalPages: Math.ceil(total / 8) };
+  } catch (error) {
+    console.error("Failed to load featured products:", error);
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
@@ -108,7 +121,7 @@ export default async function HomePage() {
               </svg>
             </Link>
           </div>
-          <ProductGrid initialProducts={products} initialPagination={data.pagination} />
+          <ProductGrid initialProducts={products} initialPagination={pagination} />
         </div>
       </section>
 
