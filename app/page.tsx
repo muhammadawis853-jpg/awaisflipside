@@ -4,6 +4,15 @@ import ProductGrid from "@/components/ProductGrid";
 import connectDB from "@/lib/mongodb";
 import Product from "@/lib/models/Product";
 
+interface FeaturedProduct {
+  _id: string;
+  name: string;
+  price: number;
+  image: string;
+  category: string;
+  stock: number;
+}
+
 const categories = [
   { name: "T-Shirts", slug: "T-Shirts", image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400&h=400&fit=crop" },
   { name: "Shirts", slug: "Shirts", image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=400&h=400&fit=crop" },
@@ -16,7 +25,7 @@ const categories = [
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  let products: any[] = [];
+  let products: FeaturedProduct[] = [];
   let pagination = { total: 0, page: 1, limit: 8, totalPages: 0 };
   try {
     await connectDB();
@@ -24,8 +33,14 @@ export default async function HomePage() {
       Product.find({}).sort({ createdAt: -1 }).limit(8).lean(),
       Product.countDocuments({}),
     ]);
-    // Serialize to plain objects (ObjectId/Date -> string) before passing to the Client Component.
-    products = JSON.parse(JSON.stringify(docs));
+    products = docs.map(({ _id, name, price, image, category, stock }) => ({
+      _id: _id.toString(),
+      name,
+      price,
+      image,
+      category,
+      stock,
+    }));
     pagination = { total, page: 1, limit: 8, totalPages: Math.ceil(total / 8) };
   } catch (error) {
     console.error("Failed to load featured products:", error);
